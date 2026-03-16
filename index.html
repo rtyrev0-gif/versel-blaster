@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MailBlast — Paid Domain SMTP Bulk Email Sender" />
+  <title>MailBlast — SMTP Bulk Sender</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/css/mailblast.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── Top Bar ─────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="logo">MAILBLAST<span> / SMTP BULK SENDER</span></div>
+    <div style="display:flex;gap:8px;margin-left:32px">
+      <span id="smtp-badge" class="badge badge-red">SMTP DISCONNECTED</span>
+    </div>
+    <div class="topbar-status">
+      <div class="dot" id="status-dot" style="background:var(--text3)"></div>
+      <span id="status-text">idle</span>
+    </div>
+  </header>
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" data-panel="dashboard"><span class="nav-icon">▦</span> Dashboard</div>
+    <div class="nav-section">Configuration</div>
+    <div class="nav-item" data-panel="smtp"><span class="nav-icon">⬡</span> SMTP Config</div>
+    <div class="nav-item" data-panel="compose"><span class="nav-icon">✉</span> Compose</div>
+    <div class="nav-item" data-panel="recipients"><span class="nav-icon">◈</span> Recipients</div>
+    <div class="nav-section">Sending</div>
+    <div class="nav-item" data-panel="campaign"><span class="nav-icon">▶</span> Run Campaign</div>
+    <div class="nav-item" data-panel="logs"><span class="nav-icon">≡</span> Send Logs</div>
+  </nav>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="panel active" id="panel-dashboard">
+      <div class="section-title">Dashboard</div>
+      <div class="section-sub">Real-time overview of your bulk email campaigns</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-val" id="s-sent">0</div><div class="stat-lbl">Sent</div></div>
+        <div class="stat"><div class="stat-val" style="color:var(--green)" id="s-ok">0</div><div class="stat-lbl">Delivered</div></div>
+        <div class="stat"><div class="stat-val" style="color:var(--red)" id="s-fail">0</div><div class="stat-lbl">Failed</div></div>
+        <div class="stat"><div class="stat-val" style="color:var(--blue)" id="s-queue">0</div><div class="stat-lbl">Queued</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">▦ Campaign Progress</div>
+        <div id="dash-progress-label" class="text-muted text-sm mb-8">No active campaign</div>
+        <div class="progress-bar"><div class="progress-fill" id="main-progress" style="width:0%"></div></div>
+        <div class="flex-between text-xs text-dim mt-4">
+          <span id="prog-left">0 remaining</span><span id="prog-pct">0%</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⬡ Current SMTP</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div><span class="text-dim text-mono">HOST</span><div id="d-host" class="text-amber text-mono mt-4">—</div></div>
+          <div><span class="text-dim text-mono">PORT</span><div id="d-port" class="text-amber text-mono mt-4">—</div></div>
+          <div><span class="text-dim text-mono">USER</span><div id="d-user" class="text-muted text-mono mt-4">—</div></div>
+          <div><span class="text-dim text-mono">ENCRYPTION</span><div id="d-enc" class="text-muted text-mono mt-4">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMTP CONFIG -->
+    <section class="panel" id="panel-smtp">
+      <div class="section-title">SMTP Configuration</div>
+      <div class="section-sub">Connect your paid domain SMTP server</div>
+      <div class="card">
+        <div class="card-title">⬡ Provider Presets</div>
+        <div class="flex flex-wrap gap-8">
+          <button class="btn btn-ghost" data-preset="smtp.sendgrid.net|587|STARTTLS">SendGrid</button>
+          <button class="btn btn-ghost" data-preset="smtp.mailgun.org|587|STARTTLS">Mailgun</button>
+          <button class="btn btn-ghost" data-preset="email-smtp.us-east-1.amazonaws.com|587|STARTTLS">AWS SES</button>
+          <button class="btn btn-ghost" data-preset="smtp.postmarkapp.com|587|STARTTLS">Postmark</button>
+          <button class="btn btn-ghost" data-preset="smtp.zoho.com|465|SSL/TLS">Zoho Mail</button>
+          <button class="btn btn-ghost" data-preset="smtp.gmail.com|587|STARTTLS">Gmail</button>
+          <button class="btn btn-ghost" data-preset="mail.yourdomain.com|587|STARTTLS">Custom</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⬡ Server Settings</div>
+        <div class="form-row cols3">
+          <div class="form-group"><label>SMTP HOST</label><input type="text" id="cfg-host" placeholder="smtp.yourdomain.com" /></div>
+          <div class="form-group"><label>PORT</label><input type="number" id="cfg-port" placeholder="587" /></div>
+          <div class="form-group"><label>ENCRYPTION</label>
+            <select id="cfg-enc"><option>STARTTLS</option><option>SSL/TLS</option><option>None</option></select>
+          </div>
+        </div>
+        <div class="form-row cols2">
+          <div class="form-group"><label>USERNAME / EMAIL</label><input type="text" id="cfg-user" placeholder="noreply@yourdomain.com" /></div>
+          <div class="form-group"><label>PASSWORD / API KEY</label><input type="password" id="cfg-pass" placeholder="••••••••••••••••" /></div>
+        </div>
+        <div class="form-row cols3">
+          <div class="form-group"><label>FROM NAME</label><input type="text" id="cfg-fromname" placeholder="Your Company" /></div>
+          <div class="form-group"><label>FROM EMAIL</label><input type="text" id="cfg-fromemail" placeholder="noreply@yourdomain.com" /></div>
+          <div class="form-group"><label>REPLY-TO</label><input type="text" id="cfg-replyto" placeholder="support@yourdomain.com" /></div>
+        </div>
+        <div class="form-row cols3">
+          <div class="form-group"><label>EMAILS / SECOND</label><input type="number" id="cfg-eps" value="5" min="1" max="50" /><span class="hint">throttle rate</span></div>
+          <div class="form-group"><label>MAX CONNECTIONS</label><input type="number" id="cfg-conn" value="5" min="1" max="10" /><span class="hint">parallel SMTP</span></div>
+          <div class="form-group"><label>RETRY ATTEMPTS</label><input type="number" id="cfg-retry" value="3" min="0" max="5" /><span class="hint">on failure</span></div>
+        </div>
+        <div class="flex gap-16 mt-8">
+          <label class="toggle"><input type="checkbox" id="cfg-tls" checked /> Verify TLS</label>
+        </div>
+      </div>
+      <div class="flex gap-10">
+        <button class="btn btn-primary" id="btn-test-smtp">⬡ Test Connection</button>
+        <button class="btn btn-ghost" id="btn-save-smtp">Save Configuration</button>
+      </div>
+      <div id="smtp-test-result" class="mt-12"></div>
+    </section>
+
+    <!-- COMPOSE -->
+    <section class="panel" id="panel-compose">
+      <div class="section-title">Compose Email</div>
+      <div class="section-sub">Build your HTML email template</div>
+      <div class="card">
+        <div class="form-row cols2">
+          <div class="form-group"><label>SUBJECT LINE</label><input type="text" id="cmp-subject" placeholder="Hello {{name}}, your update is here" /></div>
+          <div class="form-group"><label>PREHEADER TEXT</label><input type="text" id="cmp-preheader" placeholder="Short preview shown in inbox..." /></div>
+        </div>
+        <div class="divider"></div>
+        <div class="editor-tabs">
+          <div class="etab active" data-tab="html">HTML Body</div>
+          <div class="etab" data-tab="text">Plain Text</div>
+          <div class="etab" data-tab="preview">Preview</div>
+        </div>
+        <div id="editor-html">
+          <textarea id="cmp-html" style="border-radius:0 0 6px 6px;border-top:none;min-height:260px" placeholder="<html><body><h1>Hello {{name}}</h1>...</body></html>"></textarea>
+        </div>
+        <div id="editor-text" class="hidden">
+          <textarea id="cmp-text" style="border-radius:0 0 6px 6px;border-top:none;min-height:260px" placeholder="Hello {{name}},&#10;&#10;Your message here..."></textarea>
+        </div>
+        <div id="editor-preview" class="hidden">
+          <div class="preview-frame" id="preview-content"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">⟨⟩ Merge Tags</div>
+        <div class="tag-list">
+          <div class="tag">{{name}}</div><div class="tag">{{email}}</div>
+          <div class="tag">{{first_name}}</div><div class="tag">{{last_name}}</div>
+          <div class="tag">{{company}}</div><div class="tag">{{unsubscribe_link}}</div>
+          <div class="tag">{{date}}</div>
+        </div>
+      </div>
+      <div class="flex gap-10">
+        <button class="btn btn-primary" id="btn-save-compose">Save Template</button>
+        <button class="btn btn-ghost" id="btn-load-sample">Load Sample</button>
+      </div>
+      <div id="compose-save-msg" class="mt-12"></div>
+    </section>
+
+    <!-- RECIPIENTS -->
+    <section class="panel" id="panel-recipients">
+      <div class="section-title">Recipients</div>
+      <div class="section-sub">Add individually or bulk-paste your mailing list</div>
+      <div class="card">
+        <div class="card-title">◈ Add Recipients</div>
+        <div class="form-row cols3">
+          <div class="form-group"><label>EMAIL</label><input type="email" id="r-email" placeholder="user@example.com" /></div>
+          <div class="form-group"><label>NAME</label><input type="text" id="r-name" placeholder="John Doe" /></div>
+          <div class="form-group"><label>COMPANY</label><input type="text" id="r-company" placeholder="Acme Inc." /></div>
+        </div>
+        <button class="btn btn-primary" id="btn-add-recipient">+ Add</button>
+        <div class="divider"></div>
+        <div class="form-group">
+          <label>BULK PASTE — email, name, company (one per line)</label>
+          <textarea id="r-bulk" placeholder="alice@example.com, Alice Smith, Acme&#10;bob@example.com, Bob Jones"></textarea>
+        </div>
+        <button class="btn btn-ghost mt-8" id="btn-bulk-add">Import List</button>
+      </div>
+      <div class="card">
+        <div class="flex-between mb-12">
+          <div class="card-title" style="margin-bottom:0">◈ Recipient List</div>
+          <span id="r-count" class="badge badge-amber">0 contacts</span>
+        </div>
+        <div class="overflow-x">
+          <table class="recipient-table">
+            <thead><tr><th>#</th><th>Email</th><th>Name</th><th>Company</th><th>Status</th><th></th></tr></thead>
+            <tbody id="recipient-tbody"></tbody>
+          </table>
+        </div>
+        <div id="r-empty" style="text-align:center;padding:32px;color:var(--text3);font-family:var(--font-mono);font-size:12px">NO RECIPIENTS ADDED YET</div>
+      </div>
+      <div class="flex gap-10" style="align-items:center">
+        <button class="btn btn-ghost" id="btn-demo">Load Demo (10)</button>
+        <button class="btn btn-danger" id="btn-clear-recipients">Clear All</button>
+        <span class="ml-auto text-xs text-dim text-mono" id="r-summary"></span>
+      </div>
+    </section>
+
+    <!-- CAMPAIGN -->
+    <section class="panel" id="panel-campaign">
+      <div class="section-title">Run Campaign</div>
+      <div class="section-sub">Review settings and fire your bulk campaign via Vercel serverless</div>
+
+      <div class="alert alert-info" style="margin-bottom:16px">
+        <strong>Vercel mode:</strong> Emails are sent through <code>/api/send</code> — a real serverless function that calls your SMTP server. No simulation.
+      </div>
+
+      <div class="card">
+        <div class="card-title">▶ Pre-flight Checklist</div>
+        <div class="preflight-row"><span class="preflight-label">SMTP Configuration</span><span class="badge badge-red" id="pf-smtp-badge">NOT SET</span></div>
+        <div class="preflight-row"><span class="preflight-label">Email Template</span><span class="badge badge-red" id="pf-comp-badge">NOT SET</span></div>
+        <div class="preflight-row"><span class="preflight-label">Recipients</span><span class="badge badge-red" id="pf-recs-badge">0 recipients</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">▶ Campaign Settings</div>
+        <div class="form-row cols2">
+          <div class="form-group"><label>CAMPAIGN NAME</label><input type="text" id="cmp-name" placeholder="Q1 Newsletter 2025" /></div>
+          <div class="form-group"><label>SEND MODE</label>
+            <select id="cmp-mode">
+              <option value="now">Send Now (all recipients)</option>
+              <option value="test">Test Mode (first 3 only)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-16">
+          <label class="toggle"><input type="checkbox" id="cmp-unsub" checked /> Add Unsubscribe Link</label>
+        </div>
+      </div>
+
+      <div id="campaign-running" class="hidden">
+        <div class="sending-anim"><div class="pulse"></div><span id="send-live-text">Sending via SMTP…</span></div>
+      </div>
+
+      <div id="campaign-done" class="hidden">
+        <div class="alert alert-success" id="camp-done-msg">Campaign complete!</div>
+      </div>
+
+      <div id="campaign-error" class="hidden">
+        <div class="alert alert-error" id="camp-err-msg">Error sending campaign.</div>
+      </div>
+
+      <div class="flex gap-10">
+        <button class="btn btn-primary" id="btn-launch" style="font-size:14px;padding:10px 24px">▶ Launch Campaign</button>
+        <button class="btn btn-ghost" id="btn-refresh-preflight">↺ Refresh Checklist</button>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="panel" id="panel-logs">
+      <div class="section-title">Send Logs</div>
+      <div class="section-sub">Activity log for the current session</div>
+      <div class="card">
+        <div class="flex-between mb-12">
+          <div class="card-title" style="margin-bottom:0">≡ Activity Log</div>
+          <button class="btn btn-ghost" id="btn-clear-logs" style="font-size:12px;padding:4px 10px">Clear</button>
+        </div>
+        <div id="log-entries" style="max-height:400px;overflow-y:auto">
+          <div class="log-entry"><span class="log-time">--:--:--</span><span class="log-info">Session started. Waiting for configuration…</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

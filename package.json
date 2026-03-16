@@ -1,0 +1,18 @@
+{
+  "name": "mailblast",
+  "version": "1.0.0",
+  "description": "Paid-domain SMTP bulk email sender — Vercel edition",
+  "scripts": {
+    "dev":   "vercel dev",
+    "deploy":"vercel --prod"
+  },
+  "engines": {
+    "node": ">=18.x"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.13"
+  },
+  "devDependencies": {
+    "vercel": "^34.0.0"
+  }
+}
